@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Tech Hub — Click-by-Click App Guides (Maringlish)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    @keyframes bounce-pointer {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .hotspot-ring {
+      animation: pulse-ring 1.8s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    .pointer-arrow {
+      animation: bounce-pointer 1.2s infinite ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-enter {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #guideModal, #guideModal * { visibility: visible !important; }
+      #guideModal {
+        position: absolute !important;
+        inset: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      #guideBackdrop, #closeGuideBtn, #guideTabsBar, #guideViewToggleBar, #guideFooter, #printChecklistBtn, .no-print {
+        display: none !important;
+      }
+      #guideModal .max-h-\[92vh\] {
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #guideBody {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <span id="toastIcon" class="text-emerald-400 text-lg">✓</span>
+      <span id="toastMessage">Link copy jhali!</span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">Teacher Tech Hub</h1>
+          <p class="text-sm text-slate-500 font-medium">Sope step-by-step guides — kuthe click karaycha te bagha</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Admin Action -->
+      <div class="flex flex-wrap items-center gap-3 self-start md:self-center">
+        <div class="inline-flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200 shadow-inner" role="group" aria-label="View Mode Switcher">
+          <button
+            type="button"
+            id="modeUserBtn"
+            onclick="setMode('user')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm"
+          >
+            <span>👩‍🏫</span> Teacher View (User)
+          </button>
+          <button
+            type="button"
+            id="modeAdminBtn"
+            onclick="setMode('admin')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 text-slate-500 hover:text-slate-800"
+          >
+            <span>🛠️</span> Admin Mode
+          </button>
+        </div>
+
+        <button id="openAddAppBtn" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 font-semibold text-sm shadow-sm shadow-indigo-200 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          + Navin App Add Kara
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Status Bar (Only visible in Admin Mode) -->
+    <div id="adminStatusBar" class="hidden bg-amber-50 border-t border-amber-200/80 px-4 sm:px-6 py-2">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs sm:text-sm text-amber-900 font-medium">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <strong>Admin Mode Chalu Aahe</strong>
+          <span id="syncStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+            💾 Local Mode (Firebase Config Paste Kara)
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="exportAppsJson()"
+            class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+          >
+            ⬇️ Export Data (JSON)
+          </button>
+          <button
+            type="button"
+            onclick="triggerImportAppsJson()"
+            class="px-3 py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1"
+          >
+            ⬆️ Import Data (JSON)
+          </button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" onchange="handleImportAppsJson(event)">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    <section class="bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-indigo-200/60 mb-8">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold tracking-wide uppercase mb-3 backdrop-blur-sm">
+          👋 Namaskar Teachers!
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Kuthe click karaycha te kalat nahiye? Aamhi dakhavto.</h2>
+        <p class="text-blue-100 text-base sm:text-lg mb-6 leading-relaxed">
+          Khali konatahi app nivda ani <strong class="text-white">Guide Bagha / Start Kara</strong> var tap kara. Step-by-step bagha kay karaycha te.
+        </p>
+
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="App kiva kaam shodha (e.g., attendance, quiz, parents)..."
+            class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white text-slate-800 placeholder-slate-400 shadow-md focus:outline-none focus:ring-4 focus:ring-blue-300 text-base transition-all"
+          >
+          <button id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="Search clear kara">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
+      <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full"></div>
+      <p id="appCountText" class="text-sm font-medium text-slate-500 shrink-0"></p>
+    </div>
+
+    <div id="appsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-slate-200 border-dashed">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-3xl">🔍</div>
+      <h3 class="text-lg font-bold text-slate-800 mb-1">Tumchya search madhe kontahi app sapadla nahi</h3>
+      <p class="text-slate-500 text-sm mb-5">Dusra shabda try kara, kiva parat "Sagla" var click kara.</p>
+      <button id="resetFiltersBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition-colors cursor-pointer">
+        Sagla Apps Dakhva
+      </button>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <p>Tumchya classroom technology sathi ekdum sope ani tension-free guide.</p>
+      <button id="resetDemoDataBtn" class="text-slate-400 hover:text-indigo-600 underline decoration-slate-300 underline-offset-4 transition-colors cursor-pointer text-xs font-medium">
+        Sample Apps Reset Kara
+      </button>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE WALKTHROUGH MODAL -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="guideBackdrop"></div>
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+      <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden modal-enter flex flex-col max-h-[92vh]">
+        <div class="px-5 sm:px-7 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-slate-50/80 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="guideAppIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-sm"></div>
+            <div class="min-w-0">
+              <h3 id="guideModalTitle" class="text-lg font-bold text-slate-900 truncate">App Name</h3>
+              <p id="guideStepCounter" class="text-xs font-semibold text-indigo-600 uppercase tracking-wide">Step 1 of 3</p>
+            </div>
+          </div>
+          <button id="closeGuideBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer shrink-0" aria-label="Close guide">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="px-5 sm:px-7 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0" id="guideTabsBar"></div>
+
+        <div id="guideViewToggleBar" class="px-5 sm:px-7 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="inline-flex items-center p-1 rounded-xl bg-slate-200/80 border border-slate-300/60" role="group" aria-label="Guide View Mode">
+            <button type="button" id="viewInteractiveBtn" onclick="setGuideViewMode('interactive')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white text-indigo-700 shadow-sm">
+              🖱️ Interactive Guide
+            </button>
+            <button type="button" id="viewChecklistBtn" onclick="setGuideViewMode('checklist')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+              ✅ Simple Checklist (Print / Follow)
+            </button>
+          </div>
+          <span class="text-[11px] text-slate-500 font-medium hidden sm:inline">Gondhal vatat asel tar <strong>Simple Checklist</strong> vapra!</span>
+        </div>
+
+        <div class="w-full bg-slate-200 h-2 shrink-0 no-print">
+          <div id="guideProgressBar" class="bg-indigo-600 h-2 transition-all duration-300 ease-out" style="width: 25%;"></div>
+        </div>
+
+        <div id="guideBody" class="p-5 sm:p-7 overflow-y-auto flex-1 space-y-6"></div>
+
+        <div id="guideFooter" class="px-5 sm:px-7 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+          <button id="prevStepBtn" class="px-4 sm:px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">
+            ← Mage
+          </button>
+          <span id="guideFooterHint" class="hidden sm:inline text-xs text-slate-400 font-medium">Tip: Varil laal (red) circle var pan click karu shakta!</span>
+          <button id="nextStepBtn" class="px-5 sm:px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-sm shadow-indigo-200 transition-colors cursor-pointer">
+            Pudhe →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD NEW APP MODAL (ADMIN MODE) -->
+  <div id="addAppModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="addAppModalTitle">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" id="addAppBackdrop"></div>
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+      <div class="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden modal-enter flex flex-col max-h-[92vh]">
+        <div class="px-6 py-4 border-b border-slate-200 bg-indigo-50/70 flex items-center justify-between">
+          <div>
+            <h3 id="addAppModalTitle" class="text-lg font-bold text-slate-900">Navin App Add Kara</h3>
+            <p class="text-xs text-slate-600">Coordinator Mode — Firestore madhe live save hoil</p>
+          </div>
+          <button id="closeAddAppBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white transition-colors cursor-pointer" aria-label="Form band kara">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="addAppForm" class="p-6 overflow-y-auto space-y-5 flex-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="newAppName" class="block text-sm font-semibold text-slate-700 mb-1">App cha Naav *</label>
+              <input id="newAppName" type="text" required placeholder="e.g., School ERP Portal" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="newAppUseCase" class="block text-sm font-semibold text-slate-700 mb-1">Kasha sathi vapraycha? (1 choti line) *</label>
+              <input id="newAppUseCase" type="text" required placeholder="e.g., Roj sakali attendance ghenya sathi ani leave submit karayla" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+            </div>
+            <div>
+              <label for="newAppCategory" class="block text-sm font-semibold text-slate-700 mb-1">Category *</label>
+              <select id="newAppCategory" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white">
+                <option value="Attendance">Attendance</option>
+                <option value="Quiz / Test">Quiz / Test</option>
+                <option value="Communication">Communication</option>
+                <option value="Classroom">Classroom</option>
+              </select>
+            </div>
+            <div>
+              <label for="newAppTime" class="block text-sm font-semibold text-slate-700 mb-1">Shikayla lagnaara vel</label>
+              <input id="newAppTime" type="text" placeholder="e.g., 2 min" value="2 min" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="newAppLink" class="block text-sm font-semibold text-slate-700 mb-1">App chi Link (URL) *</label>
+              <input id="newAppLink" type="url" required placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 space-y-4">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Pahila Guide Details</h4>
+              <p class="text-xs text-slate-500">Default 3 steps aahet — have tevde add kara!</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label for="newAppGuideTitle" class="block text-xs font-bold text-slate-700 mb-1">Guide / Feature cha Naav *</label>
+                <input id="newAppGuideTitle" type="text" required placeholder="e.g., Class Banva ani Students na Invite Kara" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+              </div>
+              <div class="sm:col-span-2">
+                <label for="newAppTemplate" class="block text-xs font-bold text-slate-700 mb-1">App UI Template (Replica Style)</label>
+                <select id="newAppTemplate" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-indigo-500 bg-white">
+                  <option value="google_classroom">Google Classroom UI</option>
+                  <option value="google_forms">Google Forms UI</option>
+                  <option value="whatsapp">WhatsApp Web UI</option>
+                  <option value="custom_screen">Generic App UI</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="newAppStepsContainer" class="space-y-3"></div>
+
+            <button type="button" onclick="appendStepRow('newAppStepsContainer')" class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-indigo-200 text-indigo-700 font-semibold text-sm hover:bg-indigo-50 hover:border-indigo-300 transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              + Ajun Ek Step Add Kara
+            </button>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-3">
+            <button type="button" id="cancelAddAppBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-colors cursor-pointer">
+              App Save Kara
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD ANOTHER GUIDE MODAL -->
+  <div id="addGuideModal" class="fixed inset-0 z-[60] hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="addGuideModalTitle">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" id="addGuideBackdrop"></div>
+    <div class="flex min-h-full items-center justify-center p-3 sm:p-6">
+      <div class="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden modal-enter flex flex-col max-h-[92vh]">
+        <div class="px-6 py-4 border-b border-slate-200 bg-emerald-50/80 flex items-center justify-between">
+          <div>
+            <h3 id="addGuideModalTitle" class="text-lg font-bold text-slate-900">Navin Guide Add Kara</h3>
+            <p id="addGuideAppSubtitle" class="text-xs text-emerald-800 font-medium">App sathi</p>
+          </div>
+          <button id="closeAddGuideBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white transition-colors cursor-pointer" aria-label="Form band kara">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="addGuideForm" class="p-6 overflow-y-auto space-y-5 flex-1">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="newGuideTitle" class="block text-sm font-semibold text-slate-700 mb-1">Guide / Feature cha Naav *</label>
+              <input id="newGuideTitle" type="text" required placeholder="e.g., Assignment Taka ani Marks Dya" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm">
+            </div>
+            <div>
+              <label for="newGuideTime" class="block text-sm font-semibold text-slate-700 mb-1">Vel</label>
+              <input id="newGuideTime" type="text" placeholder="e.g., 2 min" value="2 min" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm">
+            </div>
+            <div class="sm:col-span-3">
+              <label for="newGuideTemplate" class="block text-xs font-bold text-slate-700 mb-1">App UI Template (Replica Style)</label>
+              <select id="newGuideTemplate" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500 bg-white">
+                <option value="google_classroom">Google Classroom UI</option>
+                <option value="google_forms">Google Forms UI</option>
+                <option value="whatsapp">WhatsApp Web UI</option>
+                <option value="custom_screen">Generic App UI</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900">Steps (Default 3)</h4>
+              <span class="text-xs text-slate-500">Have tevde add kiva remove kara</span>
+            </div>
+            <div id="addGuideStepsContainer" class="space-y-3"></div>
+            <button type="button" onclick="appendStepRow('addGuideStepsContainer')" class="w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-emerald-200 text-emerald-700 font-semibold text-sm hover:bg-emerald-50 hover:border-emerald-300 transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              + Ajun Ek Step Add Kara
+            </button>
+          </div>
+
+          <div class="pt-2 flex items-center justify-end gap-3">
+            <button type="button" id="cancelAddGuideBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition-colors cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-200 transition-colors cursor-pointer">
+              Guide Save Kara
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Firestore (Compat SDK for single-file static HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================
+    // 0. FIREBASE FIRESTORE CONFIG (Paste your keys here!)
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const FIRESTORE_COLLECTION = "teacher_tech_hub";
+    const FIRESTORE_DOC_ID = "catalog";
+
+    let db = null;
+    let isFirebaseReady = false;
+
+    function updateSyncBadge(label, colorClass) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!badge) return;
+      badge.textContent = label;
+      badge.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${colorClass}`;
+    }
+
+    function initFirebase() {
+      const hasKeys = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_") &&
+                      firebaseConfig.projectId && !firebaseConfig.projectId.startsWith("YOUR_");
+      if (!hasKeys || typeof firebase === "undefined") {
+        updateSyncBadge("💾 Local Mode (Firebase keys paste kara)", "bg-slate-200 text-slate-700");
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        isFirebaseReady = true;
+        updateSyncBadge("☁️ Firestore Live Sync ON", "bg-emerald-100 text-emerald-800 border border-emerald-200");
+
+        // Listen for real-time updates from Firestore across all devices
+        db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).onSnapshot((doc) => {
+          if (doc.exists && Array.isArray(doc.data().apps)) {
+            apps = doc.data().apps;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+            renderCategories();
+            renderApps();
+          } else {
+            // Seed initial default apps into Firestore once
+            db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).set({
+              apps,
+              updatedAt: new Date().toISOString()
+            }).catch(() => {});
+          }
+        }, () => {
+          updateSyncBadge("⚠️ Offline / Local Fallback", "bg-amber-200 text-amber-900");
+        });
+      } catch (err) {
+        updateSyncBadge("⚠️ Local Mode (Firebase error)", "bg-rose-100 text-rose-800");
+      }
+    }
+
+    // =========================================================
+    // 1. DEFAULT SAMPLE APPS DATA (Maringlish + Multiple Guides)
+    // =========================================================
+    const CATEGORIES = ["Sagla", "Attendance", "Quiz / Test", "Classroom", "Communication"];
+
+    const DEFAULT_APPS = [
+      {
+        id: "google-classroom",
+        name: "Google Classroom",
+        icon: "🏫",
+        iconBg: "bg-emerald-100 text-emerald-700",
+        category: "Classroom",
+        bestFor: "Homework dyayla, worksheets share karayla, announcements takayla ani students na marks dyayla ekach thikani.",
+        time: "3 min",
+        url: "https://classroom.google.com",
+        stuckFixes: [
+          { q: "Access Denied disat asel tar?", a: "Personal Gmail madhun sign out kara ani parat school email (@school.edu) ne link click kara." },
+          { q: "Class disat nahiye?", a: "Tumhi 'Create class' var click kela ka ani Class cha Naav bharla ka te check kara." },
+          { q: "Chukun tab band jhala?", a: "Tension gheu naka! Google Classroom madhe tumcha kaam Draft madhe automatic save hote." }
+        ],
+        guides: [
+          {
+            id: "gc-create-class",
+            title: "Class Banva",
+            time: "2 min",
+            template: "google_classroom",
+            steps: [
+              {
+                title: "Top-right la '+' button var click kara",
+                instruction: "Google Classroom chya header madhe '+' icon var click karun 'Create class' nivda.",
+                successTip: "Class Banva dialog ughdel jithe Class Name ani Section lihu shakta.",
+                targetId: "gc-create-btn",
+                hotspotPos: "top-right",
+                screen: {
+                  urlBar: "classroom.google.com/h",
+                  headerTitle: "Google Classroom",
+                  activeTab: "Classes",
+                  navItems: ["Classes", "Calendar", "To-do", "Archived classes"],
+                  cards: [{ title: "Grade 4 — Marathi", subtitle: "28 students", badge: "Active" }],
+                  actionLabel: "+ Create class"
+                }
+              },
+              {
+                title: "Class Name ani Section bhara",
+                instruction: "Form madhe 'Grade 5 - Science' ani 'Section A' taka, mag 'Create' button var click kara.",
+                successTip: "Navin class tumchya Classes list madhe add hoil.",
+                targetId: "gc-submit-class",
+                hotspotPos: "bottom-right",
+                screen: {
+                  urlBar: "classroom.google.com/create",
+                  headerTitle: "Create class",
+                  navItems: ["Classes", "Calendar"],
+                  formFields: [
+                    { id: "gc-name-input", label: "Class name (required)", placeholder: "Grade 5 - Science", sampleValue: "Grade 5 - Science" },
+                    { id: "gc-section-input", label: "Section", placeholder: "Section A", sampleValue: "Section A" }
+                  ],
+                  actionLabel: "Create",
+                  toastText: "Class 'Grade 5 - Science' banavla gela!"
+                }
+              },
+              {
+                title: "Class Card ughdun Code tapaasa",
+                instruction: "Banavlelya 'Grade 5 - Science' card var click kara ani class code bagha.",
+                successTip: "Class code disla mhanje students join karayla tayar aahet.",
+                targetId: "gc-open-class",
+                hotspotPos: "center",
+                screen: {
+                  urlBar: "classroom.google.com/c/grade5",
+                  headerTitle: "Grade 5 - Science",
+                  activeTab: "Stream",
+                  navItems: ["Stream", "Classwork", "People", "Grades"],
+                  cards: [{ title: "Grade 5 - Science", subtitle: "Class code: sci5a9", badge: "Created ✓" }],
+                  actionLabel: "Open Class"
+                }
+              }
+            ]
+          },
+          {
+            id: "gc-post-assignment",
+            title: "Assignment Taka",
+            time: "3 min",
+            template: "google_classroom",
+            steps: [
+              {
+                title: "'Classwork' tab var click kara",
+                instruction: "Class chya top bar madhe 'Classwork' tab nivda.",
+                successTip: "Classwork page ughdel ani '+ Create' button disel.",
+                targetId: "gc-tab-classwork",
+                hotspotPos: "top-center",
+                screen: {
+                  urlBar: "classroom.google.com/c/grade5/stream",
+                  headerTitle: "Grade 5 - Science",
+                  activeTab: "Stream",
+                  navItems: ["Stream", "Classwork", "People", "Grades"],
+                  listItems: ["Welcome to Science class!"],
+                  actionLabel: "Classwork"
+                }
+              },
+              {
+                title: "'+ Create' → 'Assignment' nivda",
+                instruction: "Classwork madhe '+ Create' button var click kara.",
+                successTip: "Assignment form ughdel jithe title ani instructions lihu shakta.",
+                targetId: "gc-create-assignment",
+                hotspotPos: "left",
+                screen: {
+                  urlBar: "classroom.google.com/c/grade5/w",
+                  headerTitle: "Classwork",
+                  activeTab: "Classwork",
+                  navItems: ["Stream", "Classwork", "People", "Grades"],
+                  formFields: [
+                    { id: "gc-assign-title", label: "Title", placeholder: "Chapter 2 Worksheet", sampleValue: "Chapter 2 Worksheet" },
+                    { id: "gc-assign-points", label: "Points", placeholder: "20", sampleValue: "20" }
+                  ],
+                  actionLabel: "+ Create"
+                }
+              },
+              {
+                title: "'Assign' button var click kara",
+                instruction: "Top-right la blue 'Assign' button dabun homework publish kara.",
+                successTip: "Students na homework notification milel.",
+                targetId: "gc-assign-btn",
+                hotspotPos: "top-right",
+                screen: {
+                  urlBar: "classroom.google.com/c/grade5/w/new",
+                  headerTitle: "Chapter 2 Worksheet",
+                  activeTab: "Classwork",
+                  navItems: ["Stream", "Classwork", "People", "Grades"],
+                  actionLabel: "Assign",
+                  toastText: "Assignment students na pathavli geli!"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "google-forms-quiz",
+        name: "Google Forms",
+        icon: "📝",
+        iconBg: "bg-purple-100 text-purple-700",
+        category: "Quiz / Test",
+        bestFor: "MCQs, class tests ani homework quizzes banvun automatic scores milavnyasathi.",
+        time: "3 min",
+        url: "https://docs.google.com/forms",
+        stuckFixes: [
+          { q: "Quiz mode chalu nahiye?", a: "Settings madhe jaun 'Make this a quiz' toggle ON kara." },
+          { q: "Responses kuthe distil?", a: "Form chya var 'Responses' tab var click kara." }
+        ],
+        guides: [
+          {
+            id: "gf-create-quiz",
+            title: "Quiz Banva ani Pathva",
+            time: "3 min",
+            template: "google_forms",
+            steps: [
+              {
+                title: "'Blank Quiz' var click kara",
+                instruction: "Google Forms home var purple '+' / Blank Quiz card nivda.",
+                successTip: "Navin quiz editor ughdel.",
+                targetId: "gf-blank-quiz",
+                hotspotPos: "top-right",
+                screen: {
+                  urlBar: "docs.google.com/forms/u/0/",
+                  headerTitle: "Forms",
+                  activeTab: "Questions",
+                  navItems: ["Start a new form", "Blank Quiz", "Exit Ticket"],
+                  cards: [{ title: "Blank Quiz", subtitle: "Auto-grading enabled", badge: "Recommended" }],
+                  actionLabel: "Blank Quiz"
+                }
+              },
+              {
+                title: "Question ani Options bhara",
+                instruction: "Pahila prashna ani 2 options liha, mag Save kara.",
+                successTip: "Question preview update hoil.",
+                targetId: "gf-question-save",
+                hotspotPos: "center",
+                screen: {
+                  urlBar: "docs.google.com/forms/d/quiz1/edit",
+                  headerTitle: "Unit 1 Science Quiz",
+                  activeTab: "Questions",
+                  navItems: ["Questions", "Responses", "Settings"],
+                  formFields: [
+                    { id: "gf-q-input", label: "Question 1", placeholder: "Pani cha utkalank (boiling point) kay?", sampleValue: "Pani cha utkalank (boiling point) kay?" },
+                    { id: "gf-opt-a", label: "Option 1", placeholder: "100°C", sampleValue: "100°C" }
+                  ],
+                  actionLabel: "Save Question"
+                }
+              },
+              {
+                title: "'Send' button var click kara",
+                instruction: "Top-right la 'Send' button dabun quiz link copy kara.",
+                successTip: "Quiz link tayar — students na pathva.",
+                targetId: "gf-send-btn",
+                hotspotPos: "top-right",
+                screen: {
+                  urlBar: "docs.google.com/forms/d/quiz1/edit",
+                  headerTitle: "Unit 1 Science Quiz",
+                  activeTab: "Responses",
+                  navItems: ["Questions", "Responses", "Settings"],
+                  actionLabel: "Send",
+                  toastText: "Quiz link copy karnyasathi tayar aahe!"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "whatsapp-web-share",
+        name: "WhatsApp Web",
+        icon: "💬",
+        iconBg: "bg-emerald-100 text-emerald-700",
+        category: "Communication",
+        bestFor: "Parents ani students chya group var homework link, notices ani reminders lagech pathvnyasathi.",
+        time: "1 min",
+        url: "https://web.whatsapp.com",
+        stuckFixes: [
+          { q: "QR code scan hot nahiye?", a: "Phone madhe WhatsApp > Linked Devices ughda ani screen brightness vadva." },
+          { q: "Group madhe reply button dist nahiye?", a: "Admin-only group asel tar coordinator shi samparka sadha." }
+        ],
+        guides: [
+          {
+            id: "wa-share-homework",
+            title: "Homework Link Share Kara",
+            time: "1 min",
+            template: "whatsapp",
+            steps: [
+              {
+                title: "Class Group nivda",
+                instruction: "Left chat list madhun 'Std 5 Parents Group' var click kara.",
+                successTip: "Right side la group chat ughdel.",
+                targetId: "wa-select-group",
+                hotspotPos: "left",
+                screen: {
+                  urlBar: "web.whatsapp.com",
+                  headerTitle: "Std 5 Parents Group",
+                  navItems: ["Std 5 Parents Group", "Staff Room", "PTA Committee"],
+                  chatBubbles: [{ sender: "Coordinator", text: "Aajcha homework share kara.", outgoing: false }],
+                  actionLabel: "Open Group"
+                }
+              },
+              {
+                title: "Homework link paste kara",
+                instruction: "Message box madhe classroom/quiz chi link taka.",
+                successTip: "Link message box madhe disel.",
+                targetId: "wa-paste-link",
+                hotspotPos: "center",
+                screen: {
+                  urlBar: "web.whatsapp.com",
+                  headerTitle: "Std 5 Parents Group",
+                  navItems: ["Std 5 Parents Group", "Staff Room"],
+                  formFields: [
+                    { id: "wa-msg-input", label: "Type a message", placeholder: "Homework link: https://classroom.google.com/...", sampleValue: "Homework link: https://classroom.google.com/c/grade5" }
+                  ],
+                  chatBubbles: [{ sender: "Coordinator", text: "Aajcha homework share kara.", outgoing: false }],
+                  actionLabel: "Paste Link"
+                }
+              },
+              {
+                title: "Send (▶) button var click kara",
+                instruction: "Bottom-right la green Send button dabun message pathva.",
+                successTip: "Group madhe homework link bubble disayla lagel.",
+                targetId: "wa-send-msg",
+                hotspotPos: "bottom-right",
+                screen: {
+                  urlBar: "web.whatsapp.com",
+                  headerTitle: "Std 5 Parents Group",
+                  navItems: ["Std 5 Parents Group", "Staff Room"],
+                  chatBubbles: [
+                    { sender: "Coordinator", text: "Aajcha homework share kara.", outgoing: false },
+                    { sender: "Tumhi", text: "Homework link: https://classroom.google.com/c/grade5", outgoing: true }
+                  ],
+                  actionLabel: "Send",
+                  toastText: "Homework link group var pathavli geli!"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "teacher_tech_hub_apps_maringlish_v3";
+    let apps = loadApps();
+    let activeCategory = "Sagla";
+    let searchQuery = "";
+    let currentGuideApp = null;
+    let currentGuideIndex = 0;
+    let currentStepIndex = 0;
+    let currentMode = "user";
+    let guideViewMode = "interactive";
+    let checklistState = {};
+    let replicaStepState = {};
+
+    function loadApps() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_APPS));
+    }
+
+    function saveApps() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+      if (isFirebaseReady && db) {
+        db.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC_ID).set({
+          apps,
+          updatedAt: new Date().toISOString()
+        }).catch(() => {
+          showToast("Firestore sync fail jhala, pan local save jhala.", "!");
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, icon = "✓") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Link copy jhali!");
+      }).catch(() => {
+        showToast("Link copy karta aali nahi.", "!");
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const userBtn = document.getElementById("modeUserBtn");
+      const adminBtn = document.getElementById("modeAdminBtn");
+      const addAppBtn = document.getElementById("openAddAppBtn");
+      const adminBar = document.getElementById("adminStatusBar");
+
+      if (mode === "admin") {
+        adminBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 bg-amber-500 text-white shadow-sm";
+        userBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 text-slate-500 hover:text-slate-800";
+        addAppBtn.classList.remove("hidden");
+        adminBar.classList.remove("hidden");
+      } else {
+        userBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm";
+        adminBtn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 text-slate-500 hover:text-slate-800";
+        addAppBtn.classList.add("hidden");
+        adminBar.classList.add("hidden");
+      }
+      renderApps();
+      if (currentGuideApp) renderGuideTabs();
+    }
+
+    function deleteApp(appId) {
+      const target = apps.find(a => a.id === appId);
+      if (!target) return;
+      if (!confirm(`"${target.name}" delete karaycha ka?`)) return;
+      apps = apps.filter(a => a.id !== appId);
+      saveApps();
+      renderApps();
+      showToast(`"${target.name}" delete jhala.`);
+    }
+
+    // =========================================================
+    // 2. VISUAL MOCKUP REPLICA BUILDER
+    // =========================================================
+    function buildVisualMockup(step, activeGuide) {
+      const template = (activeGuide && activeGuide.template) || "custom_screen";
+      const screen = step.screen || {};
+      const urlBar = screen.urlBar || (currentGuideApp ? currentGuideApp.url : "app.school.edu");
+      const headerTitle = screen.headerTitle || (currentGuideApp ? currentGuideApp.name : "App Screen");
+      const actionLabel = screen.actionLabel || step.mockupButtonLabel || "Ithe Click Kara";
+      const targetId = step.targetId || "replica-action";
+      const hotspotPos = step.hotspotPos || step.mockupType || "top-right";
+      const navItems = Array.isArray(screen.navItems) && screen.navItems.length ? screen.navItems : ["Home", "Activities", "Settings"];
+      const formFields = Array.isArray(screen.formFields) ? screen.formFields : [];
+      const cards = Array.isArray(screen.cards) ? screen.cards : [];
+      const listItems = Array.isArray(screen.listItems) ? screen.listItems : [];
+      const chatBubbles = Array.isArray(screen.chatBubbles) ? screen.chatBubbles : [];
+
+      const replicaState = replicaStepState[`${currentGuideIndex}-${currentStepIndex}`] || { interacted: false, values: {} };
+      const chromeMap = {
+        google_classroom: { barBg: "bg-white border-b border-slate-200", accent: "bg-emerald-600 hover:bg-emerald-700 text-white", badge: "Google Classroom", canvasBg: "bg-slate-50" },
+        google_forms: { barBg: "bg-purple-700 text-white", accent: "bg-purple-600 hover:bg-purple-700 text-white", badge: "Google Forms", canvasBg: "bg-purple-50/50" },
+        whatsapp: { barBg: "bg-emerald-700 text-white", accent: "bg-emerald-600 hover:bg-emerald-700 text-white", badge: "WhatsApp Web", canvasBg: "bg-[#efeae2]" },
+        custom_screen: { barBg: "bg-slate-800 text-white", accent: "bg-indigo-600 hover:bg-indigo-700 text-white", badge: "App Replica", canvasBg: "bg-slate-50" }
+      };
+      const chrome = chromeMap[template] || chromeMap.custom_screen;
+
+      const isTopHotspot = hotspotPos.includes("top");
+      const isBottomHotspot = hotspotPos.includes("bottom");
+      const isLeftHotspot = hotspotPos === "left";
+
+      const hotspotBadge = (id) => `
+        <button type="button" data-target-id="${escapeHtml(id)}" onclick="triggerReplicaAction('${escapeHtml(id)}')"
+          class="hotspot-ring inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-red-500 shadow-lg cursor-pointer whitespace-nowrap ${chrome.accent}">
+          <span class="pointer-arrow text-red-200">↓</span>
+          <span>${escapeHtml(actionLabel)}</span>
+          <span class="bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">Ithe Click Kara</span>
+        </button>`;
+
+      const fieldsHTML = formFields.map(f => {
+        const val = replicaState.values[f.id] ?? (replicaState.interacted ? (f.sampleValue || f.placeholder || "") : "");
+        return `
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-600">${escapeHtml(f.label || "Field")}</label>
+            <input type="text" data-field-id="${escapeHtml(f.id || "")}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || "")}"
+              oninput="updateReplicaField('${escapeHtml(f.id || "")}', this.value)"
+              class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:border-indigo-500 outline-none" />
+          </div>`;
+      }).join("");
+
+      const cardsHTML = cards.map(c => `
+        <div onclick="triggerReplicaAction('${escapeHtml(targetId)}')" class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm hover:border-indigo-400 transition-colors cursor-pointer flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.title)}</p>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(c.subtitle || "")}</p>
+          </div>
+          ${c.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">${escapeHtml(c.badge)}</span>` : ""}
+        </div>`).join("");
+
+      const listHTML = listItems.length ? `<div class="space-y-1.5">${listItems.map(item => `<div class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">${escapeHtml(item)}</div>`).join("")}</div>` : "";
+
+      const chatHTML = chatBubbles.length ? `
+        <div class="space-y-2">
+          ${chatBubbles.map(b => `
+            <div class="flex ${b.outgoing ? "justify-end" : "justify-start"}">
+              <div class="max-w-[82%] px-3 py-2 rounded-xl text-xs shadow-sm ${b.outgoing ? "bg-emerald-100 text-slate-900 rounded-tr-none" : "bg-white text-slate-800 rounded-tl-none"}">
+                <p class="text-[10px] font-bold opacity-60 mb-0.5">${escapeHtml(b.sender || "")}</p>
+                <p>${escapeHtml(b.text)}</p>
+              </div>
+            </div>`).join("")}
+        </div>` : "";
+
+      const toastBannerHTML = (replicaState.interacted && screen.toastText) ? `
+        <div class="mt-2.5 px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-2 shadow">
+          <span>✓</span><span>${escapeHtml(screen.toastText)}</span>
+        </div>` : "";
+
+      return `
+        <div class="rounded-2xl border-2 border-slate-300 bg-slate-100 overflow-hidden shadow-inner">
+          <div class="bg-slate-200/90 px-3 py-1.5 flex items-center gap-2 border-b border-slate-300/70">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <div class="ml-2 flex-1 bg-white/90 rounded-md px-2.5 py-0.5 text-[11px] font-medium text-slate-600 truncate">${escapeHtml(urlBar)}</div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-white shrink-0">${escapeHtml(chrome.badge)}</span>
+          </div>
+          <div class="px-4 py-2.5 flex items-center justify-between gap-2 ${chrome.barBg}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm font-extrabold truncate">${escapeHtml(headerTitle)}</span>
+              ${screen.activeTab ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-black/10 font-semibold">${escapeHtml(screen.activeTab)}</span>` : ""}
+            </div>
+            ${isTopHotspot ? hotspotBadge(targetId) : `<button type="button" onclick="triggerReplicaAction('${escapeHtml(targetId)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/10 hover:bg-black/20 cursor-pointer">${escapeHtml(actionLabel)}</button>`}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 min-h-[190px] ${chrome.canvasBg}">
+            <aside class="sm:col-span-4 bg-white/80 border-b sm:border-b-0 sm:border-r border-slate-200 p-2.5 space-y-1">
+              ${navItems.map((nav, idx) => {
+                const isNavHotspot = isLeftHotspot && idx === 0;
+                return `
+                  <button type="button" onclick="triggerReplicaAction('${escapeHtml(nav === "Classwork" ? "gc-tab-classwork" : targetId)}')"
+                    class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${isNavHotspot ? "ring-2 ring-red-500 bg-indigo-50 text-indigo-800" : "text-slate-700 hover:bg-slate-100"}">
+                    <span class="truncate">${escapeHtml(nav)}</span>
+                    ${isNavHotspot ? `<span class="text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded-full">Click</span>` : ""}
+                  </button>`;
+              }).join("")}
+            </aside>
+            <div class="sm:col-span-8 p-3.5 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                ${fieldsHTML}${cardsHTML}${listHTML}${chatHTML}
+                ${(!fieldsHTML && !cardsHTML && !listHTML && !chatHTML) ? `<div class="p-4 rounded-xl bg-white border border-dashed border-slate-300 text-center text-xs text-slate-500">${escapeHtml(headerTitle)} — ${escapeHtml(step.title)}</div>` : ""}
+                ${toastBannerHTML}
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1">
+                ${!isTopHotspot && !isLeftHotspot ? hotspotBadge(targetId) : `<button type="button" onclick="triggerReplicaAction('${escapeHtml(targetId)}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">${isBottomHotspot ? actionLabel : "Confirm Step ✓"}</button>`}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function updateReplicaField(fieldId, value) {
+      const key = `${currentGuideIndex}-${currentStepIndex}`;
+      if (!replicaStepState[key]) replicaStepState[key] = { interacted: false, values: {} };
+      replicaStepState[key].values[fieldId] = value;
+    }
+
+    function triggerReplicaAction(targetId) {
+      if (!currentGuideApp) return;
+      const activeGuide = currentGuideApp.guides[currentGuideIndex];
+      if (!activeGuide) return;
+      const step = activeGuide.steps[currentStepIndex];
+      const key = `${currentGuideIndex}-${currentStepIndex}`;
+      const prev = replicaStepState[key] || { interacted: false, values: {} };
+      const filledValues = { ...prev.values };
+      if (step && step.screen && Array.isArray(step.screen.formFields)) {
+        step.screen.formFields.forEach(f => {
+          if (!filledValues[f.id]) filledValues[f.id] = f.sampleValue || f.placeholder || "Sample";
+        });
+      }
+      replicaStepState[key] = { interacted: true, values: filledValues };
+      renderGuideStep();
+      showToast((step && step.screen && step.screen.toastText) ? step.screen.toastText : `Step ${currentStepIndex + 1} complete!`, "✓");
+      setTimeout(() => {
+        if (currentGuideApp && currentStepIndex < activeGuide.steps.length) advanceFromHotspot();
+      }, 550);
+    }
+
+    // =========================================================
+    // 3. RENDER CATEGORIES & APP GRID
+    // =========================================================
+    function renderCategories() {
+      const container = document.getElementById("categoryFilters");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === activeCategory;
+        const classes = isActive
+          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-200"
+          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900";
+        return `<button type="button" data-category="${escapeHtml(cat)}" class="px-4 py-2 rounded-full text-sm font-semibold border whitespace-nowrap transition-all cursor-pointer shrink-0 ${classes}">${escapeHtml(cat)}</button>`;
+      }).join("");
+      container.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.category;
+          renderCategories();
+          renderApps();
+        });
+      });
+    }
+
+    function renderApps() {
+      const grid = document.getElementById("appsGrid");
+      const empty = document.getElementById("emptyState");
+      const countText = document.getElementById("appCountText");
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = apps.filter(app => {
+        const matchesCat = activeCategory === "Sagla" || app.category === activeCategory;
+        const guideMatch = (app.guides || []).some(g => (g.title || "").toLowerCase().includes(q));
+        return matchesCat && (!q || app.name.toLowerCase().includes(q) || app.bestFor.toLowerCase().includes(q) || app.category.toLowerCase().includes(q) || guideMatch);
+      });
+
+      countText.textContent = `${filtered.length} ${filtered.length === 1 ? "app" : "apps"} disat aahet`;
+      if (filtered.length === 0) {
+        grid.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+      grid.classList.remove("hidden");
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(app => {
+        const guideList = app.guides || [];
+        const previewTitles = guideList.slice(0, 2).map(g => g.title);
+        const remainingCount = guideList.length - previewTitles.length;
+        return `
+          <article class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-sm ${app.iconBg || 'bg-indigo-100 text-indigo-700'}">${escapeHtml(app.icon || '📱')}</div>
+                <div class="flex flex-col items-end gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">📚 ${guideList.length} ${guideList.length === 1 ? 'Guide' : 'Guides'}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">⏱ ${escapeHtml(app.time || '2 min')}</span>
+                </div>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1">${escapeHtml(app.name)}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">${escapeHtml(app.bestFor)}</p>
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                ${previewTitles.map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(t)}</span>`).join("")}
+                ${remainingCount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-semibold">+${remainingCount} ajun</span>` : ""}
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openGuide('${escapeHtml(app.id)}')" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition-colors cursor-pointer">
+                  Guide Bagha / Start Kara
+                </button>
+                <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors" title="Real app ughda">↗</a>
+              </div>
+              ${currentMode === "admin" ? `<button type="button" onclick="deleteApp('${escapeHtml(app.id)}')" class="w-full py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer">🗑️ Delete App</button>` : ""}
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    // =========================================================
+    // 4. GUIDE MODAL & DUAL VIEW (Interactive / Checklist)
+    // =========================================================
+    function setGuideViewMode(mode) {
+      guideViewMode = mode;
+      const interactiveBtn = document.getElementById("viewInteractiveBtn");
+      const checklistBtn = document.getElementById("viewChecklistBtn");
+      if (mode === "interactive") {
+        interactiveBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white text-indigo-700 shadow-sm";
+        checklistBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+      } else {
+        checklistBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-white text-emerald-700 shadow-sm";
+        interactiveBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900";
+      }
+      renderGuideStep();
+    }
+
+    function toggleChecklistItem(key) {
+      checklistState[key] = !checklistState[key];
+      renderGuideStep();
+    }
+
+    function openGuide(appId, initialGuideIdx = 0) {
+      const app = apps.find(a => a.id === appId);
+      if (!app) return;
+      currentGuideApp = app;
+      currentGuideIndex = Math.min(initialGuideIdx, Math.max(0, (app.guides || []).length - 1));
+      currentStepIndex = 0;
+
+      document.getElementById("guideModalTitle").textContent = app.name;
+      const iconEl = document.getElementById("guideAppIcon");
+      iconEl.className = `w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-sm ${app.iconBg || 'bg-indigo-100 text-indigo-700'}`;
+      iconEl.textContent = app.icon || "📱";
+
+      setGuideViewMode(guideViewMode);
+      renderGuideTabs();
+      document.getElementById("guideModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function selectGuideTab(index) {
+      if (!currentGuideApp) return;
+      currentGuideIndex = index;
+      currentStepIndex = 0;
+      renderGuideTabs();
+      renderGuideStep();
+    }
+
+    function renderGuideTabs() {
+      const bar = document.getElementById("guideTabsBar");
+      if (!currentGuideApp) return;
+      const guideList = currentGuideApp.guides || [];
+      const addGuideBtnHTML = currentMode === "admin"
+        ? `<button type="button" onclick="openAddGuideModal()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-dashed border-emerald-400 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 whitespace-nowrap transition-colors cursor-pointer shrink-0">+ Ajun Ek Guide Add Kara</button>`
+        : "";
+      bar.innerHTML = guideList.map((g, idx) => {
+        const isActive = idx === currentGuideIndex;
+        const btnClass = isActive ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-slate-100 text-slate-600 border-transparent hover:bg-slate-200 hover:text-slate-900";
+        return `<button type="button" onclick="selectGuideTab(${idx})" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 ${btnClass}"><span>${escapeHtml(g.title)}</span><span class="${isActive ? 'text-indigo-200' : 'text-slate-400'}">(${(g.steps || []).length})</span></button>`;
+      }).join("") + addGuideBtnHTML;
+    }
+
+    function closeGuide() {
+      document.getElementById("guideModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+      currentGuideApp = null;
+    }
+
+    function advanceFromHotspot() {
+      if (!currentGuideApp) return;
+      const activeGuide = currentGuideApp.guides[currentGuideIndex];
+      if (!activeGuide) return;
+      if (currentStepIndex < activeGuide.steps.length) {
+        currentStepIndex++;
+        renderGuideStep();
+      }
+    }
+
+    function jumpToStep(idx) {
+      if (!currentGuideApp) return;
+      const activeGuide = currentGuideApp.guides[currentGuideIndex];
+      if (!activeGuide) return;
+      currentStepIndex = Math.max(0, Math.min(idx, activeGuide.steps.length - 1));
+      renderGuideStep();
+    }
+
+    function renderGuideStep() {
+      if (!currentGuideApp) return;
+      const activeGuide = currentGuideApp.guides[currentGuideIndex];
+      if (!activeGuide) return;
+      const steps = activeGuide.steps || [];
+      const totalSteps = steps.length;
+      const body = document.getElementById("guideBody");
+      const counter = document.getElementById("guideStepCounter");
+      const bar = document.getElementById("guideProgressBar");
+      const prevBtn = document.getElementById("prevStepBtn");
+      const nextBtn = document.getElementById("nextStepBtn");
+      const footer = document.getElementById("guideFooter");
+      const footerHint = document.getElementById("guideFooterHint");
+
+      if (guideViewMode === "checklist") {
+        const doneCount = steps.filter((_, idx) => checklistState[`${currentGuideApp.id}-${currentGuideIndex}-${idx}`]).length;
+        counter.textContent = `${activeGuide.title} • ${doneCount}/${totalSteps} Done`;
+        bar.style.width = `${totalSteps ? Math.round((doneCount / totalSteps) * 100) : 0}%`;
+        footer.classList.add("hidden");
+
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Real App Link</p>
+                <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(currentGuideApp.name)} — ${escapeHtml(activeGuide.title)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="${escapeHtml(currentGuideApp.url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:bg-indigo-700 shadow-sm transition-colors">Real App Ughda ↗</a>
+                <button type="button" id="printChecklistBtn" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-100 transition-colors cursor-pointer">🖨️ Print / Save PDF</button>
+              </div>
+            </div>
+            <ol class="space-y-3">
+              ${steps.map((s, idx) => {
+                const key = `${currentGuideApp.id}-${currentGuideIndex}-${idx}`;
+                const checked = !!checklistState[key];
+                return `
+                  <li class="p-4 rounded-2xl border transition-all ${checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200'}">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChecklistItem('${escapeHtml(key)}')" class="mt-1 w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0">
+                      <div class="flex-1 min-w-0 space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold ${checked ? 'bg-emerald-600 text-white' : 'bg-indigo-100 text-indigo-700'}">${idx + 1}</span>
+                          <h5 class="text-base font-bold ${checked ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(s.title)}</h5>
+                        </div>
+                        <p class="text-sm ${checked ? 'text-slate-400' : 'text-slate-600'} leading-relaxed">${escapeHtml(s.instruction)}</p>
+                        ${s.screenshot ? `<div class="mt-2.5 rounded-xl overflow-hidden border border-slate-200 bg-slate-50"><img src="${escapeHtml(s.screenshot)}" alt="Step ${idx + 1} screenshot" class="w-full h-auto max-h-64 object-contain"></div>` : ""}
+                      </div>
+                    </label>
+                  </li>`;
+              }).join("")}
+            </ol>
+          </div>`;
+        return;
+      }
+
+      footer.classList.remove("hidden");
+
+      if (currentStepIndex >= totalSteps) {
+        counter.textContent = `${activeGuide.title} — Purna Jhala!`;
+        bar.style.width = "100%";
+        prevBtn.disabled = false;
+        nextBtn.textContent = "Band Kara ✓";
+        footerHint.classList.add("hidden");
+
+        body.innerHTML = `
+          <div class="text-center py-6 px-2 space-y-5">
+            <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl shadow-inner">✓</div>
+            <div>
+              <h4 class="text-2xl font-extrabold text-slate-900 mb-2">Shabbas! Tumhi he shikla!</h4>
+              <p class="text-slate-600 text-base max-w-md mx-auto">Aata tumhi <strong>${escapeHtml(currentGuideApp.name)}</strong> madhe <strong>"${escapeHtml(activeGuide.title)}"</strong> (${totalSteps} steps) sahaj karu shakta.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <button type="button" onclick="copyToClipboard('${escapeHtml(currentGuideApp.url)}')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors cursor-pointer">📋 Link Copy Kara</button>
+              <a href="${escapeHtml(currentGuideApp.url)}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-200 transition-colors">App Ughda ↗</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const step = steps[currentStepIndex];
+      counter.textContent = `${activeGuide.title} • Step ${currentStepIndex + 1} / ${totalSteps}`;
+      bar.style.width = `${Math.round(((currentStepIndex + 1) / totalSteps) * 100)}%`;
+      prevBtn.disabled = currentStepIndex === 0;
+      nextBtn.textContent = currentStepIndex === totalSteps - 1 ? "Guide Purna Kara ✓" : "Pudhe →";
+      footerHint.classList.remove("hidden");
+
+      const stuckItems = (currentGuideApp.stuckFixes && currentGuideApp.stuckFixes.length > 0)
+        ? currentGuideApp.stuckFixes
+        : [{ q: "Access Denied disat asel tar?", a: "Personal Gmail madhun sign out kara ani parat link click kara." }];
+
+      body.innerHTML = `
+        <div class="space-y-1">
+          <h4 class="text-xl font-extrabold text-slate-900">${escapeHtml(step.title)}</h4>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${escapeHtml(step.instruction)}</p>
+        </div>
+
+        ${step.screenshot ? `
+          <div class="rounded-2xl border-2 border-slate-300 bg-white overflow-hidden shadow-sm">
+            <div class="bg-slate-100 px-3 py-1.5 border-b border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600">
+              <span>📸 Real App Screenshot</span>
+              <span class="text-emerald-700">Step ${currentStepIndex + 1}</span>
+            </div>
+            <div class="p-2 bg-slate-50 flex items-center justify-center">
+              <img src="${escapeHtml(step.screenshot)}" alt="${escapeHtml(step.title)}" class="w-full h-auto max-h-[300px] object-contain rounded-xl border border-slate-200">
+            </div>
+          </div>
+        ` : buildVisualMockup(step, activeGuide)}
+
+        <div class="flex items-center justify-center gap-2 pt-1">
+          ${steps.map((s, idx) => `
+            <button type="button" onclick="jumpToStep(${idx})" title="Step ${idx + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${idx === currentStepIndex ? "w-7 bg-indigo-600" : idx < currentStepIndex ? "w-2.5 bg-emerald-500" : "w-2.5 bg-slate-300 hover:bg-slate-400"}"></button>
+          `).join("")}
+        </div>
+
+        <div class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80">
+          <span class="text-emerald-600 text-lg leading-none mt-0.5">✓</span>
+          <div class="text-sm">
+            <strong class="text-emerald-900 font-bold">Kaam jhala te kasa kalel?</strong>
+            <span class="text-emerald-800">${escapeHtml(step.successTip || "Pudchhi screen yashasvipane ughdel.")}</span>
+          </div>
+        </div>
+
+        <details class="group rounded-2xl border border-amber-200 bg-amber-50/70 overflow-hidden">
+          <summary class="px-4 py-3 flex items-center justify-between cursor-pointer font-semibold text-sm text-amber-900 select-none hover:bg-amber-100/60 transition-colors">
+            <span class="flex items-center gap-2"><span>🙋</span> Adkla ka? / Madat</span>
+            <span class="text-amber-700 transition-transform group-open:rotate-180">▼</span>
+          </summary>
+          <div class="px-4 pb-4 pt-1 space-y-2.5 border-t border-amber-200/60 bg-white/70">
+            ${stuckItems.map(item => `<div class="text-sm"><p class="font-bold text-slate-800">${escapeHtml(item.q)}</p><p class="text-slate-600">${escapeHtml(item.a)}</p></div>`).join("")}
+          </div>
+        </details>`;
+    }
+
+    // =========================================================
+    // 5. DYNAMIC STEP BUILDER & EXPORT/IMPORT
+    // =========================================================
+    const HOTSPOT_OPTIONS = [
+      { value: "top-right", label: "Top-Right" },
+      { value: "top-center", label: "Top-Center" },
+      { value: "left", label: "Left Sidebar" },
+      { value: "center", label: "Center" },
+      { value: "bottom-right", label: "Bottom-Right" }
+    ];
+
+    const TARGET_ELEMENT_OPTIONS = [
+      { value: "top_action", label: "Top Action Button" },
+      { value: "sidebar_item", label: "Sidebar Item" },
+      { value: "form_input", label: "Form Input" },
+      { value: "submit_save", label: "Submit / Save" },
+      { value: "share_send", label: "Share / Send" }
+    ];
+
+    function initStepBuilder(containerId, count = 3) {
+      document.getElementById(containerId).innerHTML = "";
+      for (let i = 0; i < count; i++) appendStepRow(containerId);
+    }
+
+    function renumberStepRows(containerId) {
+      document.getElementById(containerId).querySelectorAll(".step-row").forEach((row, idx) => {
+        row.querySelector(".step-label").textContent = `Step ${idx + 1}`;
+      });
+    }
+
+    function appendStepRow(containerId) {
+      const container = document.getElementById(containerId);
+      const row = document.createElement("div");
+      row.className = "step-row p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative";
+      row.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="step-label text-xs font-bold text-indigo-700 uppercase tracking-wide">Step</span>
+          <button type="button" onclick="removeStepRow(this, '${containerId}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-0.5 rounded-lg cursor-pointer">✕ Remove</button>
+        </div>
+        <input type="text" required data-field="title" placeholder="Kay karaycha? (e.g., 'Sign in with Google' var click kara)" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-indigo-500 bg-white">
+        <input type="text" required data-field="instruction" placeholder="Kuthe baghaycha? (e.g., Top-right corner la bagha.)" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-indigo-500 bg-white">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" data-field="buttonLabel" placeholder="Button cha naav (optional)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-indigo-500 bg-white">
+          <select data-field="targetElement" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-indigo-500 bg-white">
+            ${TARGET_ELEMENT_OPTIONS.map(o => `<option value="${o.value}">Target: ${o.label}</option>`).join("")}
+          </select>
+          <select data-field="mockupType" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-indigo-500 bg-white">
+            ${HOTSPOT_OPTIONS.map(o => `<option value="${o.value}">Hotspot: ${o.label}</option>`).join("")}
+          </select>
+        </div>
+        <div class="pt-1.5 border-t border-slate-200/70 space-y-1.5">
+          <label class="block text-[11px] font-bold text-slate-600">Screenshot URL (Optional — Firebase sathi hosted link best aahe)</label>
+          <input type="url" data-field="screenshotUrl" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-indigo-500 bg-white">
+        </div>`;
+      container.appendChild(row);
+      renumberStepRows(containerId);
+    }
+
+    function removeStepRow(btn, containerId) {
+      const container = document.getElementById(containerId);
+      if (container.querySelectorAll(".step-row").length <= 1) {
+        showToast("Guide madhe kamit kami 1 step pahije.", "!");
+        return;
+      }
+      btn.closest(".step-row").remove();
+      renumberStepRows(containerId);
+    }
+
+    function readStepsFromContainer(containerId, fallbackScreenTitle, template = "custom_screen") {
+      const rows = document.getElementById(containerId).querySelectorAll(".step-row");
+      const result = [];
+      rows.forEach((row, idx) => {
+        const title = row.querySelector('[data-field="title"]').value.trim();
+        const instruction = row.querySelector('[data-field="instruction"]').value.trim();
+        const buttonLabel = row.querySelector('[data-field="buttonLabel"]').value.trim() || `Step ${idx + 1} Action`;
+        const targetElement = row.querySelector('[data-field="targetElement"]').value || "top_action";
+        const mockupType = row.querySelector('[data-field="mockupType"]').value || "top-right";
+        const screenshot = (row.querySelector('[data-field="screenshotUrl"]')?.value || "").trim();
+        if (title && instruction) {
+          const isFormTarget = targetElement === "form_input";
+          const isChatTemplate = template === "whatsapp";
+          result.push({
+            title,
+            instruction,
+            successTip: idx === rows.length - 1 ? "Tumhala confirmation message disel ki kaam save jhala." : "Screen update hoil ani pudchya step sathi ready.",
+            targetId: `custom-${targetElement}-${idx}`,
+            hotspotPos: mockupType,
+            mockupButtonLabel: buttonLabel,
+            screenshot,
+            screen: {
+              urlBar: isChatTemplate ? "web.whatsapp.com" : `${(fallbackScreenTitle || "app").toLowerCase().replace(/[^a-z0-9]+/g, "")}.school.edu`,
+              headerTitle: fallbackScreenTitle || "App Screen",
+              navItems: isChatTemplate ? ["Class Group", "Teachers"] : ["Dashboard", "Activities", "Settings"],
+              formFields: isFormTarget ? [{ id: `f-${idx}`, label: title, placeholder: buttonLabel, sampleValue: buttonLabel }] : [],
+              chatBubbles: isChatTemplate && targetElement === "share_send" ? [{ sender: "Tumhi", text: buttonLabel, outgoing: true }] : [],
+              actionLabel: buttonLabel,
+              toastText: targetElement === "submit_save" || targetElement === "share_send" ? `${buttonLabel} complete!` : ""
+            }
+          });
+        }
+      });
+      return result;
+    }
+
+    function exportAppsJson() {
+      const blob = new Blob([JSON.stringify(apps, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "teacher-tech-hub-config.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("teacher-tech-hub-config.json download jhali!");
+    }
+
+    function triggerImportAppsJson() {
+      const input = document.getElementById("importJsonInput");
+      input.value = "";
+      input.click();
+    }
+
+    function handleImportAppsJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) return showToast("Chukichi JSON file aahe.", "!");
+          apps = parsed;
+          saveApps();
+          activeCategory = "Sagla";
+          searchQuery = "";
+          document.getElementById("searchInput").value = "";
+          document.getElementById("clearSearchBtn").classList.add("hidden");
+          renderCategories();
+          renderApps();
+          showToast(`${parsed.length} apps yashasvipane import jhale!`);
+        } catch (err) {
+          showToast("JSON file vachata aali nahi.", "!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle("hidden", !searchQuery);
+      renderApps();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderApps();
+    });
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      activeCategory = "Sagla";
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderCategories();
+      renderApps();
+    });
+
+    document.getElementById("closeGuideBtn").addEventListener("click", closeGuide);
+    document.getElementById("guideBackdrop").addEventListener("click", closeGuide);
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderGuideStep();
+      }
+    });
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      if (!currentGuideApp) return;
+      const activeGuide = currentGuideApp.guides[currentGuideIndex];
+      if (!activeGuide) return;
+      if (currentStepIndex < activeGuide.steps.length) {
+        currentStepIndex++;
+        renderGuideStep();
+      } else {
+        closeGuide();
+      }
+    });
+
+    const addAppModal = document.getElementById("addAppModal");
+    function openAddAppModal() {
+      initStepBuilder("newAppStepsContainer", 3);
+      addAppModal.classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+    function closeAddAppModal() {
+      addAppModal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+    document.getElementById("openAddAppBtn").addEventListener("click", openAddAppModal);
+    document.getElementById("closeAddAppBtn").addEventListener("click", closeAddAppModal);
+    document.getElementById("cancelAddAppBtn").addEventListener("click", closeAddAppModal);
+    document.getElementById("addAppBackdrop").addEventListener("click", closeAddAppModal);
+
+    document.getElementById("addAppForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const appName = document.getElementById("newAppName").value.trim();
+      const guideTitle = document.getElementById("newAppGuideTitle").value.trim() || "Getting Started";
+      const template = document.getElementById("newAppTemplate").value || "custom_screen";
+      const timeVal = document.getElementById("newAppTime").value.trim() || "2 min";
+      const steps = readStepsFromContainer("newAppStepsContainer", appName, template);
+      if (steps.length === 0) return showToast("Krupaya kamit kami 1 step bhara.", "!");
+
+      const newApp = {
+        id: "custom-" + Date.now(),
+        name: appName,
+        icon: "✨",
+        iconBg: "bg-indigo-100 text-indigo-700",
+        category: document.getElementById("newAppCategory").value,
+        bestFor: document.getElementById("newAppUseCase").value.trim(),
+        time: timeVal,
+        url: document.getElementById("newAppLink").value.trim(),
+        stuckFixes: [{ q: "Access Denied disat asel tar?", a: "Personal Gmail madhun sign out kara ani school email ne login kara." }],
+        guides: [{ id: "guide-" + Date.now(), title: guideTitle, time: timeVal, template, steps }]
+      };
+
+      apps.unshift(newApp);
+      saveApps();
+      activeCategory = "Sagla";
+      renderCategories();
+      renderApps();
+      document.getElementById("addAppForm").reset();
+      closeAddAppModal();
+      showToast(`"${newApp.name}" save jhala!`);
+    });
+
+    const addGuideModal = document.getElementById("addGuideModal");
+    function openAddGuideModal() {
+      if (!currentGuideApp) return;
+      document.getElementById("addGuideAppSubtitle").textContent = `${currentGuideApp.name} madhe navin guide add hot aahe`;
+      document.getElementById("addGuideForm").reset();
+      initStepBuilder("addGuideStepsContainer", 3);
+      addGuideModal.classList.remove("hidden");
+    }
+    function closeAddGuideModal() { addGuideModal.classList.add("hidden"); }
+    document.getElementById("closeAddGuideBtn").addEventListener("click", closeAddGuideModal);
+    document.getElementById("cancelAddGuideBtn").addEventListener("click", closeAddGuideModal);
+    document.getElementById("addGuideBackdrop").addEventListener("click", closeAddGuideModal);
+
+    document.getElementById("addGuideForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentGuideApp) return;
+      const guideTitle = document.getElementById("newGuideTitle").value.trim();
+      const guideTime = document.getElementById("newGuideTime").value.trim() || "2 min";
+      const template = document.getElementById("newGuideTemplate").value || "custom_screen";
+      const steps = readStepsFromContainer("addGuideStepsContainer", currentGuideApp.name, template);
+      if (steps.length === 0) return showToast("Krupaya kamit kami 1 step bhara.", "!");
+
+      currentGuideApp.guides.push({ id: "guide-" + Date.now(), title: guideTitle, time: guideTime, template, steps });
+      saveApps();
+      renderApps();
+      currentGuideIndex = currentGuideApp.guides.length - 1;
+      currentStepIndex = 0;
+      renderGuideTabs();
+      renderGuideStep();
+      closeAddGuideModal();
+      showToast(`"${guideTitle}" guide add jhala!`);
+    });
+
+    document.getElementById("resetDemoDataBtn").addEventListener("click", () => {
+      apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+      saveApps();
+      activeCategory = "Sagla";
+      searchQuery = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderCategories();
+      renderApps();
+      showToast("Sample apps parat aale!");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!addGuideModal.classList.contains("hidden")) closeAddGuideModal();
+        else if (!document.getElementById("guideModal").classList.contains("hidden")) closeGuide();
+        else if (!addAppModal.classList.contains("hidden")) closeAddAppModal();
+      }
+    });
+
+    renderCategories();
+    renderApps();
+    initFirebase();
+  </script>
+</body>
+</html>
